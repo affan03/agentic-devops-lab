@@ -54,6 +54,28 @@ def test_create_rejects_invalid_body(client, body):
     assert client.get("/tasks").json() == []
 
 
+@pytest.mark.parametrize(
+    ("body", "loc"),
+    [
+        pytest.param(rb'{"title": "\ud800"}', ["body", "title"], id="lone-surrogate"),
+        pytest.param(b'{"title": NaN}', ["body", "title"], id="nan"),
+        pytest.param(
+            rb'{"title": "ok", "\ud800": 1}', ["body"], id="surrogate-field-name"
+        ),
+    ],
+)
+def test_create_rejects_input_that_cannot_be_echoed(client, body, loc):
+    """Sent as raw bytes because the client cannot encode these values itself."""
+    response = client.post(
+        "/tasks", content=body, headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 422
+    [error] = response.json()["detail"]
+    assert error["loc"] == loc
+    assert "input" not in error
+    assert client.get("/tasks").json() == []
+
+
 # List
 
 
