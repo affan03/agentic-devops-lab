@@ -8,3 +8,5 @@ Python FastAPI service, deployed to AWS with Terraform.
 - Never commit secrets, .tfstate or .pem files.
 - Never run terraform apply or destroy without my approval.
 - Keep PRs small, one purpose each.
+- Create and edit files with the edit tool, not shell heredocs.
+- Never add the "🤖 Generated with Claude Code" line to any PR.
